@@ -13,14 +13,18 @@ def test_owner_can_grant_access_and_list_entries(
     user: User,
     second_user: User,
 ) -> None:
-    todo = TodoItem.objects.create(owner=user, title="one", description="")
+    todo = TodoItem.objects.create(owner=user, title='one', description='')
 
     grant = auth_client.post(
-        "/api/access/",
-        {"todo_id": todo.id, "user_id": second_user.id, "permission": AccessPermission.READ},
-        format="json",
+        '/api/access/',
+        {
+            'todo_id': todo.id,
+            'user_id': second_user.id,
+            'permission': AccessPermission.READ,
+        },
+        format='json',
     )
-    listing = auth_client.get("/api/access/")
+    listing = auth_client.get('/api/access/')
 
     assert grant.status_code == status.HTTP_201_CREATED
     assert listing.status_code == status.HTTP_200_OK
@@ -33,12 +37,16 @@ def test_non_owner_cannot_grant_access(
     user: User,
     second_user: User,
 ) -> None:
-    todo = TodoItem.objects.create(owner=user, title="one", description="")
+    todo = TodoItem.objects.create(owner=user, title='one', description='')
 
     response = second_auth_client.post(
-        "/api/access/",
-        {"todo_id": todo.id, "user_id": user.id, "permission": AccessPermission.READ},
-        format="json",
+        '/api/access/',
+        {
+            'todo_id': todo.id,
+            'user_id': user.id,
+            'permission': AccessPermission.READ,
+        },
+        format='json',
     )
 
     assert response.status_code == status.HTTP_403_FORBIDDEN
@@ -50,14 +58,23 @@ def test_access_create_updates_existing_permission(
     user: User,
     second_user: User,
 ) -> None:
-    todo = TodoItem.objects.create(owner=user, title="one", description="")
-    TodoAccess.objects.create(todo=todo, user=second_user, permission=AccessPermission.READ)
+    todo = TodoItem.objects.create(owner=user, title='one', description='')
+    TodoAccess.objects.create(
+        todo=todo, user=second_user, permission=AccessPermission.READ
+    )
 
     response = auth_client.post(
-        "/api/access/",
-        {"todo_id": todo.id, "user_id": second_user.id, "permission": AccessPermission.EDIT},
-        format="json",
+        '/api/access/',
+        {
+            'todo_id': todo.id,
+            'user_id': second_user.id,
+            'permission': AccessPermission.EDIT,
+        },
+        format='json',
     )
 
     assert response.status_code == status.HTTP_201_CREATED
-    assert TodoAccess.objects.get(todo=todo, user=second_user).permission == AccessPermission.EDIT
+    assert (
+        TodoAccess.objects.get(todo=todo, user=second_user).permission
+        == AccessPermission.EDIT
+    )

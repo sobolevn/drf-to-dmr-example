@@ -1,3 +1,5 @@
+import functools
+
 from punq import Container
 
 from access.services import AccessService
@@ -6,6 +8,7 @@ from todo.services import TodoService
 
 
 def build_container() -> Container:
+    """Build and configure the dependency injection container."""
     container = Container()
     container.register(IdentityService)
     container.register(TodoService)
@@ -13,11 +16,7 @@ def build_container() -> Container:
     return container
 
 
-_container: Container | None = None
-
-
+@functools.cache
 def get_container() -> Container:
-    global _container
-    if _container is None:
-        _container = build_container()
-    return _container
+    """Return a singleton dependency injection container."""
+    return build_container()
