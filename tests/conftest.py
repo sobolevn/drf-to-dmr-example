@@ -3,7 +3,8 @@ from collections.abc import Iterator
 import pytest
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from rest_framework.test import APIClient
+
+from dmr.test import DMRClient
 
 
 @pytest.fixture(autouse=True)
@@ -14,8 +15,8 @@ def clear_cache() -> Iterator[None]:
 
 
 @pytest.fixture
-def api_client() -> APIClient:
-    return APIClient()
+def api_client() -> DMRClient:
+    return DMRClient()
 
 
 @pytest.fixture
@@ -35,27 +36,25 @@ def second_user(user_password: str) -> User:
 
 @pytest.fixture
 def auth_client(
-    api_client: APIClient, user: User, user_password: str
-) -> APIClient:
+    api_client: DMRClient, user: User, user_password: str
+) -> DMRClient:
     response = api_client.post(
         '/api/identity/token/',
         {'username': user.username, 'password': user_password},
-        format='json',
     )
-    token = response.data['access']
-    api_client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+    token = response.json()['access']
+    api_client.defaults['HTTP_AUTHORIZATION'] = f'Bearer {token}'
     return api_client
 
 
 @pytest.fixture
 def second_auth_client(
-    api_client: APIClient, second_user: User, user_password: str
-) -> APIClient:
+    api_client: DMRClient, second_user: User, user_password: str
+) -> DMRClient:
     response = api_client.post(
         '/api/identity/token/',
         {'username': second_user.username, 'password': user_password},
-        format='json',
     )
-    token = response.data['access']
-    api_client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+    token = response.json()['access']
+    api_client.defaults['HTTP_AUTHORIZATION'] = f'Bearer {token}'
     return api_client
