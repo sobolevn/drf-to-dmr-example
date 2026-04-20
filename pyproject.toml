@@ -98,5 +98,5 @@ pydocstyle.convention = "google"
   "S105", # hardcoded SECRET_KEY is fine for dev settings
 ]
 "*/views.py" = [
-  "RUF012", # mutable class attrs are standard DRF pattern
+  "RUF012", # mutable class attrs are standard DMR pattern
 ]

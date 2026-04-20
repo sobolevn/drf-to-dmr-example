@@ -1,11 +1,7 @@
-from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+from django.urls import path
 
-from access.views import AccessViewSet
-
-router = DefaultRouter()
-router.register('', AccessViewSet, basename='access')
+from access.views import AccessController
 
 urlpatterns = [
-    path('', include(router.urls)),
+    path('', AccessController.as_view(), name='access'),
 ]

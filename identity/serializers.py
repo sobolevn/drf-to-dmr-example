@@ -1,8 +1,26 @@
-from rest_framework import serializers
+from __future__ import annotations
+
+from typing import TypedDict
+
+import pydantic
 
 
-class RegistrationSerializer(serializers.Serializer[dict[str, str]]):
-    """Validates user registration input."""
+class RegistrationBody(pydantic.BaseModel):
+    """Request body for user registration."""
 
-    username = serializers.CharField(max_length=150)
-    password = serializers.CharField(write_only=True, min_length=8)
+    username: str = pydantic.Field(max_length=150)
+    password: str = pydantic.Field(min_length=8)
+
+
+class TokensResponse(pydantic.BaseModel):
+    """Response schema for JWT token endpoint."""
+
+    access: str
+    refresh: str
+
+
+class ObtainTokensBody(TypedDict):
+    """Request body for obtaining JWT tokens."""
+
+    username: str
+    password: str

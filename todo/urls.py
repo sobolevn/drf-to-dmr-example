@@ -1,11 +1,13 @@
-from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+from django.urls import path
 
-from todo.views import TodoViewSet
-
-router = DefaultRouter()
-router.register('', TodoViewSet, basename='todo')
+from todo.views import TodoDetailController, TodoListController, TodoMarkDoneController
 
 urlpatterns = [
-    path('', include(router.urls)),
+    path('', TodoListController.as_view(), name='todo-list'),
+    path('<int:pk>/', TodoDetailController.as_view(), name='todo-detail'),
+    path(
+        '<int:pk>/mark-done/',
+        TodoMarkDoneController.as_view(),
+        name='todo-mark-done',
+    ),
 ]

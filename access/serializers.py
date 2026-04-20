@@ -1,23 +1,34 @@
-from rest_framework import serializers
+from __future__ import annotations
+
+from typing import Literal
+
+import pydantic
 
 from access.models import TodoAccess
-from access.services import AccessService
 
 
-class AccessGrantSerializer(serializers.Serializer[dict[str, object]]):
-    """Validates input for granting access to a todo item."""
+class AccessGrantBody(pydantic.BaseModel):
+    """Request body for granting access to a todo item."""
 
-    todo_id = serializers.IntegerField(min_value=1)
-    user_id = serializers.IntegerField(min_value=1)
-    permission = serializers.ChoiceField(
-        choices=AccessService.allowed_permissions()
-    )
+    todo_id: int = pydantic.Field(ge=1)
+    user_id: int = pydantic.Field(ge=1)
+    permission: Literal['read', 'edit']
 
 
-class AccessSerializer(serializers.ModelSerializer[TodoAccess]):
-    """Serializes todo access entries for API responses."""
+class AccessOut(pydantic.BaseModel):
+    """Response schema for a todo access entry."""
 
-    class Meta:
-        model = TodoAccess
-        fields = ('id', 'todo', 'user', 'permission')
-        read_only_fields = ('id',)
+    id: int
+    todo: int
+    user: int
+    permission: str
+
+    @classmethod
+    def from_model(cls, obj: TodoAccess) -> AccessOut:
+        """Build response from a TodoAccess model instance."""
+        return cls(
+            id=obj.id,
+            todo=obj.todo_id,
+            user=obj.user_id,
+            permission=obj.permission,
+        )

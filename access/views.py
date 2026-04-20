@@ -1,55 +1,68 @@
 from __future__ import annotations
 
+from http import HTTPStatus
 from typing import cast
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist
-from rest_framework import status, viewsets
-from rest_framework.request import Request
-from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 
-from access.serializers import AccessGrantSerializer, AccessSerializer
+from dmr import Body, Controller, ResponseSpec, modify
+from dmr.errors import ErrorModel, ErrorType
+from dmr.plugins.pydantic import PydanticSerializer
+from dmr.response import APIError
+from dmr.security.jwt import JWTSyncAuth
+from dmr.throttling import Rate, SyncThrottle
+
+from access.serializers import AccessGrantBody, AccessOut
 from access.services import AccessForbiddenError, AccessService
 from app.di import get_container
 
 
-class AccessViewSet(viewsets.ViewSet):
-    """ViewSet for managing shared access permissions."""
+class AccessController(Controller[PydanticSerializer]):
+    """Controller for managing shared access permissions."""
 
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = 'access'
+    auth = [JWTSyncAuth()]
+    throttling = [SyncThrottle(60, Rate.hour)]
 
     def _service(self) -> AccessService:
         return cast(AccessService, get_container().resolve(AccessService))
 
-    @staticmethod
-    def _user(request: Request) -> User:
-        user = request.user
-        if not isinstance(user, User):
-            raise PermissionError('Authenticated user required')
-        return user
+    def _user(self) -> User:
+        return cast(User, self.request.user)
 
-    def list(self, request: Request) -> Response:
+    def get(self) -> list[AccessOut]:
         """List all access entries for the authenticated user's todos."""
-        entries = self._service().list_access_for_owner(self._user(request))
-        return Response(AccessSerializer(entries, many=True).data)
+        entries = self._service().list_access_for_owner(self._user())
+        return [AccessOut.from_model(e) for e in entries]
 
-    def create(self, request: Request) -> Response:
+    @modify(
+        status_code=HTTPStatus.CREATED,
+        extra_responses=[
+            ResponseSpec(ErrorModel, status_code=HTTPStatus.NOT_FOUND),
+            ResponseSpec(ErrorModel, status_code=HTTPStatus.FORBIDDEN),
+        ],
+    )
+    def post(self, parsed_body: Body[AccessGrantBody]) -> AccessOut:
         """Grant access to a todo item for another user."""
-        serializer = AccessGrantSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
         try:
             entry = self._service().grant_access(
-                owner=self._user(request),
-                todo_id=serializer.validated_data['todo_id'],
-                target_user_id=serializer.validated_data['user_id'],
-                permission=serializer.validated_data['permission'],
+                owner=self._user(),
+                todo_id=parsed_body.todo_id,
+                target_user_id=parsed_body.user_id,
+                permission=parsed_body.permission,
             )
         except ObjectDoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+            raise APIError(
+                self.format_error(
+                    'Not found', error_type=ErrorType.not_found
+                ),
+                status_code=HTTPStatus.NOT_FOUND,
+            )
         except AccessForbiddenError:
-            return Response(status=status.HTTP_403_FORBIDDEN)
-        return Response(
-            AccessSerializer(entry).data, status=status.HTTP_201_CREATED
-        )
+            raise APIError(
+                self.format_error(
+                    'Forbidden', error_type=ErrorType.user_msg
+                ),
+                status_code=HTTPStatus.FORBIDDEN,
+            )
+        return AccessOut.from_model(entry)
