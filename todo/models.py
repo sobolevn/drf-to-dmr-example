@@ -3,7 +3,11 @@ from django.db import models
 
 
 class TodoItem(models.Model):
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="owned_todos")
+    """A single todo item owned by a user."""
+
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='owned_todos'
+    )
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     is_done = models.BooleanField(default=False)
@@ -11,4 +15,5 @@ class TodoItem(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self) -> str:
-        return f"{self.title} ({self.owner.username})"
+        """Return a string representation of this todo item."""
+        return f'{self.title} ({self.owner.username})'

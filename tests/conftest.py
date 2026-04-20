@@ -20,38 +20,42 @@ def api_client() -> APIClient:
 
 @pytest.fixture
 def user_password() -> str:
-    return "strong-password-123"
+    return 'strong-password-123'
 
 
 @pytest.fixture
 def user(user_password: str) -> User:
-    return User.objects.create_user(username="owner", password=user_password)
+    return User.objects.create_user(username='owner', password=user_password)
 
 
 @pytest.fixture
 def second_user(user_password: str) -> User:
-    return User.objects.create_user(username="second", password=user_password)
+    return User.objects.create_user(username='second', password=user_password)
 
 
 @pytest.fixture
-def auth_client(api_client: APIClient, user: User, user_password: str) -> APIClient:
+def auth_client(
+    api_client: APIClient, user: User, user_password: str
+) -> APIClient:
     response = api_client.post(
-        "/api/identity/token/",
-        {"username": user.username, "password": user_password},
-        format="json",
+        '/api/identity/token/',
+        {'username': user.username, 'password': user_password},
+        format='json',
     )
-    token = response.data["access"]
-    api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+    token = response.data['access']
+    api_client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
     return api_client
 
 
 @pytest.fixture
-def second_auth_client(api_client: APIClient, second_user: User, user_password: str) -> APIClient:
+def second_auth_client(
+    api_client: APIClient, second_user: User, user_password: str
+) -> APIClient:
     response = api_client.post(
-        "/api/identity/token/",
-        {"username": second_user.username, "password": user_password},
-        format="json",
+        '/api/identity/token/',
+        {'username': second_user.username, 'password': user_password},
+        format='json',
     )
-    token = response.data["access"]
-    api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+    token = response.data['access']
+    api_client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
     return api_client

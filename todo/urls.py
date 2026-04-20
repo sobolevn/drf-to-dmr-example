@@ -4,8 +4,8 @@ from rest_framework.routers import DefaultRouter
 from todo.views import TodoViewSet
 
 router = DefaultRouter()
-router.register("", TodoViewSet, basename="todo")
+router.register('', TodoViewSet, basename='todo')
 
 urlpatterns = [
-    path("", include(router.urls)),
+    path('', include(router.urls)),
 ]

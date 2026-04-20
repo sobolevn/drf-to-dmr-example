@@ -4,8 +4,8 @@ from rest_framework.routers import DefaultRouter
 from access.views import AccessViewSet
 
 router = DefaultRouter()
-router.register("", AccessViewSet, basename="access")
+router.register('', AccessViewSet, basename='access')
 
 urlpatterns = [
-    path("", include(router.urls)),
+    path('', include(router.urls)),
 ]
