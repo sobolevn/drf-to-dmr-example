@@ -1,3 +1,5 @@
+from typing import override
+
 from django.contrib.auth.models import User
 from django.db import models
 
@@ -27,6 +29,7 @@ class TodoAccess(models.Model):
     class Meta:
         unique_together = ('todo', 'user')
 
+    @override
     def __str__(self) -> str:
         """Return a string representation of this access entry."""
         return f'{self.todo_id}:{self.user.username}:{self.permission}'

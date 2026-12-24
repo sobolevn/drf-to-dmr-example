@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import cast
-
 from rest_framework import permissions, status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -25,9 +23,7 @@ class RegistrationView(APIView):
         """Register a new user account."""
         serializer = RegistrationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        identity_service = cast(
-            IdentityService, get_container().resolve(IdentityService)
-        )
+        identity_service = get_container().resolve(IdentityService)
         try:
             identity_service.register_user(
                 username=serializer.validated_data['username'],

@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import cast
-
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import status, viewsets
@@ -21,7 +19,7 @@ class AccessViewSet(viewsets.ViewSet):
     throttle_scope = 'access'
 
     def _service(self) -> AccessService:
-        return cast(AccessService, get_container().resolve(AccessService))
+        return get_container().resolve(AccessService)
 
     @staticmethod
     def _user(request: Request) -> User:

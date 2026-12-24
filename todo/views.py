@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import cast
-
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import status, viewsets
@@ -30,7 +28,7 @@ class TodoViewSet(viewsets.ViewSet):
     throttle_scope = 'todo'
 
     def _service(self) -> TodoService:
-        return cast(TodoService, get_container().resolve(TodoService))
+        return get_container().resolve(TodoService)
 
     @staticmethod
     def _user(request: Request) -> User:
