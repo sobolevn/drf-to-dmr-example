@@ -1,3 +1,5 @@
+from typing import override
+
 from django.contrib.auth.models import User
 from django.db import models
 
@@ -14,6 +16,7 @@ class TodoItem(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    @override
     def __str__(self) -> str:
         """Return a string representation of this todo item."""
         return f'{self.title} ({self.owner.username})'

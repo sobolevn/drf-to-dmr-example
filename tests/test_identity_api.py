@@ -1,41 +1,40 @@
 import pytest
 from django.contrib.auth.models import User
-from rest_framework import status
-from rest_framework.test import APIClient
+from dmr.test import DMRClient
 
 
 @pytest.mark.django_db
-def test_register_user_success(api_client: APIClient) -> None:
+def test_register_user_success(api_client: DMRClient) -> None:
     response = api_client.post(
         '/api/identity/register/',
         {'username': 'new-user', 'password': 'strong-password-123'},
-        format='json',
+        content_type='application/json',
     )
 
-    assert response.status_code == status.HTTP_201_CREATED
+    assert response.status_code == 201
 
 
 @pytest.mark.django_db
 def test_register_user_duplicate_username_returns_400(
-    api_client: APIClient,
+    api_client: DMRClient,
 ) -> None:
     api_client.post(
         '/api/identity/register/',
         {'username': 'new-user', 'password': 'strong-password-123'},
-        format='json',
+        content_type='application/json',
     )
 
     response = api_client.post(
         '/api/identity/register/',
         {'username': 'new-user', 'password': 'strong-password-123'},
-        format='json',
+        content_type='application/json',
     )
 
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.status_code == 400
 
 
 @pytest.mark.django_db
-def test_identity_throttle_applied(api_client: APIClient) -> None:
+def test_identity_throttle_applied(api_client: DMRClient) -> None:
     for index in range(10):
         response = api_client.post(
             '/api/identity/register/',
@@ -43,49 +42,51 @@ def test_identity_throttle_applied(api_client: APIClient) -> None:
                 'username': f'new-user-{index}',
                 'password': 'strong-password-123',
             },
-            format='json',
+            content_type='application/json',
         )
-        assert response.status_code == status.HTTP_201_CREATED
+        assert response.status_code == 201
 
     throttled = api_client.post(
         '/api/identity/register/',
         {'username': 'new-user-throttled', 'password': 'strong-password-123'},
-        format='json',
+        content_type='application/json',
     )
 
-    assert throttled.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+    assert throttled.status_code == 429
 
 
 @pytest.mark.django_db
-def test_jwt_token_obtain_success(api_client: APIClient) -> None:
+def test_jwt_token_obtain_success(api_client: DMRClient) -> None:
     api_client.post(
         '/api/identity/register/',
         {'username': 'new-user', 'password': 'strong-password-123'},
-        format='json',
+        content_type='application/json',
     )
 
     response = api_client.post(
         '/api/identity/token/',
         {'username': 'new-user', 'password': 'strong-password-123'},
-        format='json',
+        content_type='application/json',
     )
 
-    assert response.status_code == status.HTTP_200_OK
-    assert 'access' in response.data
-    assert 'refresh' in response.data
+    assert response.status_code == 200
+    assert 'access' in response.json()
+    assert 'refresh' in response.json()
 
 
 @pytest.mark.django_db
-def test_token_endpoint_is_throttled(api_client: APIClient) -> None:
+def test_token_endpoint_is_throttled(api_client: DMRClient) -> None:
     User.objects.create_user(
         username='throttle-user', password='strong-password-123'
     )
     payload = {'username': 'throttle-user', 'password': 'strong-password-123'}
     for _ in range(10):
         response = api_client.post(
-            '/api/identity/token/', payload, format='json'
+            '/api/identity/token/', payload, content_type='application/json'
         )
-        assert response.status_code == status.HTTP_200_OK
+        assert response.status_code == 200
 
-    throttled = api_client.post('/api/identity/token/', payload, format='json')
-    assert throttled.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+    throttled = api_client.post(
+        '/api/identity/token/', payload, content_type='application/json'
+    )
+    assert throttled.status_code == 429

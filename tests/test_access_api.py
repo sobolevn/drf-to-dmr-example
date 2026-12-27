@@ -1,7 +1,6 @@
 import pytest
 from django.contrib.auth.models import User
-from rest_framework import status
-from rest_framework.test import APIClient
+from dmr.test import DMRClient
 
 from access.models import AccessPermission, TodoAccess
 from todo.models import TodoItem
@@ -9,7 +8,7 @@ from todo.models import TodoItem
 
 @pytest.mark.django_db
 def test_owner_can_grant_access_and_list_entries(
-    auth_client: APIClient,
+    auth_client: DMRClient,
     user: User,
     second_user: User,
 ) -> None:
@@ -22,18 +21,18 @@ def test_owner_can_grant_access_and_list_entries(
             'user_id': second_user.id,
             'permission': AccessPermission.READ,
         },
-        format='json',
+        content_type='application/json',
     )
     listing = auth_client.get('/api/access/')
 
-    assert grant.status_code == status.HTTP_201_CREATED
-    assert listing.status_code == status.HTTP_200_OK
-    assert len(listing.data) == 1
+    assert grant.status_code == 201
+    assert listing.status_code == 200
+    assert len(listing.json()) == 1
 
 
 @pytest.mark.django_db
 def test_non_owner_cannot_grant_access(
-    second_auth_client: APIClient,
+    second_auth_client: DMRClient,
     user: User,
     second_user: User,
 ) -> None:
@@ -46,15 +45,15 @@ def test_non_owner_cannot_grant_access(
             'user_id': user.id,
             'permission': AccessPermission.READ,
         },
-        format='json',
+        content_type='application/json',
     )
 
-    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert response.status_code == 403
 
 
 @pytest.mark.django_db
 def test_access_create_updates_existing_permission(
-    auth_client: APIClient,
+    auth_client: DMRClient,
     user: User,
     second_user: User,
 ) -> None:
@@ -70,10 +69,10 @@ def test_access_create_updates_existing_permission(
             'user_id': second_user.id,
             'permission': AccessPermission.EDIT,
         },
-        format='json',
+        content_type='application/json',
     )
 
-    assert response.status_code == status.HTTP_201_CREATED
+    assert response.status_code == 201
     assert (
         TodoAccess.objects.get(todo=todo, user=second_user).permission
         == AccessPermission.EDIT
