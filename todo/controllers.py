@@ -83,9 +83,7 @@ class TodoDetailController(Controller[MsgspecSerializer]):
         """Retrieve a single todo item by ID."""
         service = get_container().resolve(TodoService)
         try:
-            todo = service.get_todo_for_read(
-                self.request.user, parsed_path.pk
-            )
+            todo = service.get_todo_for_read(self.request.user, parsed_path.pk)
         except ObjectDoesNotExist as err:
             raise APIError(
                 self.format_error('Not found', error_type=ErrorType.user_msg),

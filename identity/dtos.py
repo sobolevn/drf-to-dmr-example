@@ -1,4 +1,3 @@
-
 import msgspec
 from typing_extensions import TypedDict
 
