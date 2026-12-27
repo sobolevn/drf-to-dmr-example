@@ -4,9 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.14,<3.15"
 dependencies = [
   "django==6.1.4",
-  "djangorestframework==3.18.3",
-  "djangorestframework-simplejwt==5.5.1",
-  "drf-spectacular==0.30.0",
+  "django-modern-rest[openapi,jwt,msgspec,pydantic]>=0.18.1",
   "punq==0.9.0",
 ]
 
@@ -18,7 +16,6 @@ dev = [
   "pytest==9.0.3",
   "pytest-django==4.11.1",
   "ruff==0.17.8",
-  "wemake-python-styleguide[mcp]==1.9.1",
 ]
 
 [tool.ruff]
@@ -122,4 +119,8 @@ pydocstyle.convention = "google"
 ]
 "*/views.py" = [
   "mutable-class-default", # mutable class attrs are standard DRF pattern
+]
+"*/controllers.py" = [
+  "mutable-class-default", # DMR requires class-level throttle tuples
+  "hardcoded-password-argument", # token_type literals are not passwords
 ]

@@ -1,21 +1,26 @@
-from django.urls import path
+from dmr.routing import Router, path
 
-from identity.views import (
-    RegistrationView,
-    ThrottledTokenObtainPairView,
-    ThrottledTokenRefreshView,
+from identity.controllers import (
+    RegistrationController,
+    TokenObtainController,
+    TokenRefreshController,
 )
 
-urlpatterns = [
-    path('register/', RegistrationView.as_view(), name='register'),
-    path(
-        'token/',
-        ThrottledTokenObtainPairView.as_view(),
-        name='token_obtain_pair',
-    ),
-    path(
-        'token/refresh/',
-        ThrottledTokenRefreshView.as_view(),
-        name='token_refresh',
-    ),
-]
+router = Router(
+    '',
+    [
+        path('register/', RegistrationController.as_view(), name='register'),
+        path(
+            'token/',
+            TokenObtainController.as_view(),
+            name='token_obtain_pair',
+        ),
+        path(
+            'token/refresh/',
+            TokenRefreshController.as_view(),
+            name='token_refresh',
+        ),
+    ],
+)
+
+urlpatterns = router.urls

@@ -1,8 +1,11 @@
 from pathlib import Path
 
+from dmr.security.jwt import HeaderJWTSyncAuth
+from dmr.settings import Settings
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-change-me'
+SECRET_KEY = 'django-insecure-change-me-to-a-longer-key-1234567890'
 DEBUG = True
 ALLOWED_HOSTS: list[str] = []
 
@@ -13,9 +16,6 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'rest_framework',
-    'rest_framework_simplejwt',
-    'drf_spectacular',
     'identity',
     'todo',
     'access',
@@ -89,26 +89,8 @@ USE_TZ = True
 STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-REST_FRAMEWORK = {
-    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-    'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-    ),
-    'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.IsAuthenticated',
-    ),
-    'DEFAULT_THROTTLE_CLASSES': (
-        'rest_framework.throttling.ScopedRateThrottle',
-    ),
-    'DEFAULT_THROTTLE_RATES': {
-        'identity': '10/hour',
-        'todo': '100/hour',
-        'access': '60/hour',
-    },
-}
-
-SPECTACULAR_SETTINGS = {
-    'TITLE': 'Django DRF TODO Example API',
-    'DESCRIPTION': 'Identity, TODO, and access management API.',
-    'VERSION': '1.0.0',
+DMR_SETTINGS = {
+    Settings.auth: [HeaderJWTSyncAuth()],
+    Settings.validate_responses: True,
+    Settings.semantic_responses: True,
 }

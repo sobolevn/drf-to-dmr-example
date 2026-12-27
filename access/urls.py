@@ -1,11 +1,12 @@
-from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+from dmr.routing import Router, path
 
-from access.views import AccessViewSet
+from access.controllers import AccessListController
 
-router = DefaultRouter()
-router.register('', AccessViewSet, basename='access')
+router = Router(
+    '',
+    [
+        path('', AccessListController.as_view(), name='access-list'),
+    ],
+)
 
-urlpatterns = [
-    path('', include(router.urls)),
-]
+urlpatterns = router.urls
